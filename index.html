@@ -400,22 +400,15 @@ async function loadAllData(){
     console.log('FETCH SUCCESS:', key);
     console.log('HTML LENGTH:', fetched.html ? fetched.html.length : 0);
 
-  const parsed=parsePoolTable(fetched.html);
+const parsed = parsePoolTable(fetched.html);
 
-if(!parsed){
-    document.body.innerHTML =
-        '<pre style="white-space:pre-wrap;font-size:12px">' +
-        fetched.html.substring(0,5000) +
-        '</pre>';
+if (!parsed) {
+    console.error('PARSE FAILED:', key);
+    console.log('FIRST 1000 CHARS OF HTML:');
+    console.log(fetched.html.substring(0, 1000));
     return;
 }
 
-    if(!parsed){
-      console.error('PARSE FAILED:', key);
-      console.log('FIRST 1000 CHARS OF HTML:');
-      console.log(fetched.html.substring(0,1000));
-      return;
-    }
 
     console.log('PARSE SUCCESS:', key);
     console.log('HEADERS:', parsed.headers);
