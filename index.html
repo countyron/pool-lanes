@@ -343,12 +343,200 @@ else if(src==='cached'){el.className='pill pill-cached';el.textContent=name+':'+
 else if(src==='fallback'){el.className='pill pill-fallback';el.textContent=name+':FB';}
 else{el.className='pill pill-loading';el.textContent=name+':..';}}
 
-async function fetchUrl(u){const g=getProxyUrl();
-if(g){try{const a=new AbortController(),t=setTimeout(()=>a.abort(),15000),r=await fetch(g+'?url='+encodeURIComponent(u),{signal:a.signal});clearTimeout(t);if(r.ok){const x=await r.text();if(x.length>500&&!x.startsWith('Error'))return{html:x};}}catch(e){}}
-for(const p of FREE_PROXIES){try{const a=new AbortController(),t=setTimeout(()=>a.abort(),12000),r=await fetch(p.url+encodeURIComponent(u)+'&_t='+Date.now(),{signal:a.signal,headers:{'Cache-Control':'no-cache'}});clearTimeout(t);if(!r.ok)continue;if(p.json){const j=await r.json();if(j&&j[p.field]&&j[p.field].length>500)return{html:j[p.field]};}else{const x=await r.text();if(x.length>500)return{html:x};}}catch(e){}}return null;}
+async function fetchUrl(u) {
+  const g = getProxyUrl();
 
-function parsePoolTable(html){const doc=new DOMParser().parseFromString(html,'text/html');for(const tbl of doc.querySelectorAll('table')){const rows=[...tbl.querySelectorAll('tr')];if(rows.length<2)continue;let hc=null;for(const row of rows){const ths=[...row.querySelectorAll('th')];if(ths.length>1&&ths[0].textContent.trim().toLowerCase().includes('time')){hc=ths;break;}const tds=[...row.querySelectorAll('td')];if(tds.length>1&&tds[0].textContent.trim().toLowerCase().includes('time')){hc=tds;break;}}if(!hc)continue;const headers=[];for(let i=1;i<hc.length;i++){const t=hc[i].textContent.trim(),m=t.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+([\d\/]+)/i);if(m)headers.push({day:m[1].charAt(0).toUpperCase()+m[1].slice(1,3).toLowerCase(),dateStr:m[2],full:t});}if(!headers.length)continue;const data={};for(const row of rows){const cells=[...row.querySelectorAll('td')];if(cells.length<2)continue;const raw=cells[0].textContent.trim().replace(/\./g,':');if(!/^\d{1,2}:\d{2}$/.test(raw))continue;const time=raw.replace(/^(\d):/,'0$1:');const vals=[];for(let c=1;c<cells.length&&c<=headers.length;c++)vals.push(cells[c].textContent.trim());data[time]=vals;}if(Object.keys(data).length>0)return{headers,data};}return null;}
+  // Preferred: your Google Apps Script proxy
+  if (g) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
 
+      const sep = g.includes('?') ? '&' : '?';
+      const proxyUrl = g + sep + 'url=' + encodeURIComponent(u);
+
+      console.log('Fetching via GAS:', proxyUrl);
+
+      const r = await fetch(proxyUrl, {
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+
+      clearTimeout(timer);
+
+      console.log('GAS response:', r.status, r.statusText);
+
+      if (r.ok) {
+        const text = await r.text();
+
+        console.log('GAS length:', text.length);
+        console.log('GAS first 200 chars:', text.substring(0, 200));
+
+        if (text.length > 500) {
+          return { html: text, via: 'gas' };
+        }
+      }
+    } catch (e) {
+      console.error('GAS proxy failed:', e);
+    }
+  }
+
+  // Backup public proxies
+  for (const p of FREE_PROXIES) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
+      const proxyUrl =
+        p.url +
+        encodeURIComponent(u) +
+        (p.url.includes('?') ? '&' : '?') +
+        '_t=' +
+        Date.now();
+
+      const r = await fetch(proxyUrl, {
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+
+      clearTimeout(timer);
+
+      if (!r.ok) continue;
+
+      if (p.json) {
+        const j = await r.json();
+
+        if (j && j[p.field] && j[p.field].length > 500) {
+          return { html: j[p.field], via: 'public-proxy' };
+        }
+      } else {
+        const text = await r.text();
+
+        if (text.length > 500) {
+          return { html: text, via: 'public-proxy' };
+        }
+      }
+    } catch (e) {
+      console.warn('Public proxy failed:', p.url, e);
+    }
+  }
+
+  return null;
+}
+
+function parsePoolTable(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const tables = [...doc.querySelectorAll('table')];
+
+  console.log('Tables found:', tables.length);
+
+  for (const tbl of tables) {
+    const rows = [...tbl.querySelectorAll('tr')];
+
+    if (rows.length < 2) continue;
+
+    let headerCells = null;
+
+    // Find the table header containing Time
+    for (const row of rows) {
+      const cells = [...row.querySelectorAll('th,td')];
+      if (cells.length < 2) continue;
+
+      const first = cells[0].textContent
+        .trim()
+        .toLowerCase();
+
+      if (first === 'time' || first.includes('time')) {
+        headerCells = cells;
+        break;
+      }
+    }
+
+    if (!headerCells || headerCells.length < 2) continue;
+
+    const headers = [];
+
+    for (let i = 1; i < headerCells.length; i++) {
+      const text = headerCells[i].textContent
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const match = text.match(
+        /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+(\d{1,2}(?:\/\d{1,2})?)/i
+      );
+
+      if (match) {
+        const day =
+          match[1].charAt(0).toUpperCase() +
+          match[1].slice(1, 3).toLowerCase();
+
+        headers.push({
+          day: day,
+          dateStr: match[2],
+          full: text
+        });
+      }
+    }
+
+    if (headers.length < 5) {
+      console.warn('Rejected table - insufficient headers:', headers);
+      continue;
+    }
+
+    const data = {};
+
+    for (const row of rows) {
+      const cells = [...row.querySelectorAll('td')];
+
+      if (cells.length < 2) continue;
+
+      let rawTime = cells[0].textContent
+        .trim()
+        .replace(/\./g, ':')
+        .replace(/\s+/g, '');
+
+      if (!/^\d{1,2}:\d{2}$/.test(rawTime)) continue;
+
+      rawTime = rawTime.replace(/^(\d):/, '0$1:');
+
+      const values = [];
+
+      for (
+        let i = 1;
+        i < cells.length && i <= headers.length;
+        i++
+      ) {
+        let value = cells[i].textContent
+          .replace(/\s+/g, '')
+          .trim();
+
+        if (/^closed$/i.test(value)) value = 'C';
+
+        values.push(value);
+      }
+
+      data[rawTime] = values;
+    }
+
+    console.log(
+      'Parsed table:',
+      headers.length,
+      'days,',
+      Object.keys(data).length,
+      'times'
+    );
+
+    if (Object.keys(data).length >= 5) {
+      return {
+        headers: headers,
+        data: data
+      };
+    }
+  }
+
+  console.error('No valid lane table found');
+  return null;
+}
 function pv(s){if(!s)return{v:null,aqua:false};const c=s.replace(/\s/g,'');if(/^[cC]$|closed/i.test(c))return{v:null,aqua:false};const m=c.match(/^(\d+)(\*?)$/);return m?{v:parseInt(m[1]),aqua:m[2]==='*'}:{v:null,aqua:false};}
 function buildGrid(parsed){if(!parsed)return null;const rows=parsed.data||parsed.rows;if(!rows)return null;const grid={};DAYS.forEach(d=>{const di=parsed.headers.findIndex(h=>h.day===d);const arr=[];let last=null;T.forEach(t=>{const row=rows[t];if(row&&di>=0&&di<row.length){const v=pv(row[di]);last=v;arr.push({val:v});}else{arr.push({val:last});}});grid[d]=arr;});return grid;}
 function cacheSet(k,d){try{localStorage.setItem(k,JSON.stringify({ts:Date.now(),data:d}));}catch(e){}}
