@@ -1,23 +1,23 @@
 {
-  "checkedAt": "2026-12-05T20:25:29.784101+00:00",
+  "checkedAt": "2026-12-05T20:40:13.900636+00:00",
   "allSuccessful": false,
   "successfulSources": 2,
   "sources": {
     "outdoor": {
       "ok": false,
-      "error": "Imperva/Incapsula returned a block page",
-      "checkedAt": "2026-12-05T20:25:29.784101+00:00",
+      "error": "Outdoor stale/inconsistent header 'Mon 23/11'; expected Mon 30/11",
+      "checkedAt": "2026-12-05T20:40:13.900636+00:00",
       "preservedPrevious": false
     },
     "indoor": {
       "ok": true,
       "rows": 32,
-      "fetchedAt": "2026-12-05T20:25:29.784101+00:00"
+      "fetchedAt": "2026-12-05T20:40:13.900636+00:00"
     },
     "warringah": {
       "ok": true,
       "rows": 28,
-      "fetchedAt": "2026-12-05T20:25:29.784101+00:00"
+      "fetchedAt": "2026-12-05T20:40:13.900636+00:00"
     }
   }
 }
