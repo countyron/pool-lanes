@@ -49,14 +49,17 @@ jobs:
               print('Valid:', path)
           PY
 
-      - name: Commit changed data
+           - name: Commit changed data
         run: |
-          if git diff --quiet -- data/ && [ -z "$(git ls-files --others --exclude-standard data/)" ]; then
-            echo "No data changes"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+
+          git add -A data/
+
+          if git diff --cached --quiet; then
+            echo "No data changes detected"
+            exit 0
+          fi
+
           git commit -m "Update pool lane data"
           git push
