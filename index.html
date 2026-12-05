@@ -542,88 +542,132 @@ function buildGrid(parsed){if(!parsed)return null;const rows=parsed.data||parsed
 function cacheSet(k,d){try{localStorage.setItem(k,JSON.stringify({ts:Date.now(),data:d}));}catch(e){}}
 function cacheGet(k,ttl){try{const r=JSON.parse(localStorage.getItem(k));if(r&&Date.now()-r.ts<(ttl||86400000))return r.data;}catch(e){}return null;}
 
-async function loadAllData(){
-  /* Phase 1: Show cached/fallback data immediately */
-  let hasCached=false;
-  for(const key of ['outdoor','indoor','warringah']){
-    const raw=localStorage.getItem(CACHE_KEYS[key]);
-    let cached=null;
-    try{const r=JSON.parse(raw);if(r&&r.data)cached=r.data;}catch(e){}
-    if(cached){
-      hasCached=true;
-      poolSource[key]='cached';
-      poolHeaders[key]=cached.headers;
-      poolData[key]={grid:buildGrid(cached)};
-      const age=JSON.parse(raw);
-      const hrs=age?Math.round((Date.now()-age.ts)/3600000):0;
-      setPill(key,'cached',hrs+'h');
+async function loadAllData() {
+  const keys = ['outdoor', 'indoor', 'warringah'];
+  const MAX_AGE = 90 * 60 * 1000;
+
+  // Show saved data immediately while checking GitHub
+  for (const key of keys) {
+    let cached = null;
+
+    try {
+      const raw = localStorage.getItem(CACHE_KEYS[key]);
+      if (raw) cached = JSON.parse(raw);
+    } catch (e) {
+      console.warn('Cache error:', key, e);
+    }
+
+    if (cached && cached.data) {
+      poolSource[key] = 'cached';
+      poolHeaders[key] = cached.data.headers;
+      poolData[key] = {grid: buildGrid(cached.data)};
+
+      const hours = Math.round(
+        (Date.now() - cached.ts) / 3600000
+      );
+
+      setPill(key, 'cached', hours + 'h');
     } else {
-      poolSource[key]='fallback';
-      poolHeaders[key]=FB[key].headers;
-      poolData[key]={grid:buildGrid(FB[key])};
-      setPill(key,'fallback');
+      poolSource[key] = 'fallback';
+      poolHeaders[key] = FB[key].headers;
+      poolData[key] = {grid: buildGrid(FB[key])};
+      setPill(key, 'fallback');
     }
   }
-  updateConnLabel();initDays();renderAll();
 
-  if(hasCached) showToast('\uD83D\uDCCB Showing saved data \u2022 Refreshing...',0);
+  updateConnLabel();
+  initDays();
+  renderAll();
 
-  /* Phase 2: Fetch live data in background */
-  let anyLive=false;
-  const promises=['outdoor','indoor','warringah'].map(async key=>{
-  const url=URLS[key];
+  // Fetch GitHub-hosted JSON
+  await Promise.all(keys.map(async key => {
+    try {
+      const url =
+        './data/' + key + '.json?t=' + Date.now();
 
-  console.log('====================');
-  console.log('POOL:', key);
-  console.log('URL:', url);
+      const response = await fetch(url, {
+        cache: 'no-store'
+      });
 
-  try{
-    const fetched=await fetchUrl(url);
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
 
-    if(!fetched){
-      console.error('FETCH FAILED:', key);
-      return;
+      const json = await response.json();
+
+      if (
+        !json.headers ||
+        !json.data ||
+        !json.fetchedAt
+      ) {
+        throw new Error('Invalid JSON structure');
+      }
+
+      const timestamp = Date.parse(json.fetchedAt);
+
+      if (!Number.isFinite(timestamp)) {
+        throw new Error('Invalid timestamp');
+      }
+
+      const age = Date.now() - timestamp;
+
+      if (age < -300000) {
+        throw new Error('Future timestamp');
+      }
+
+      const parsed = {
+        headers: json.headers,
+        data: json.data
+      };
+
+      poolHeaders[key] = parsed.headers;
+      poolData[key] = {grid: buildGrid(parsed)};
+
+      // Cache successfully retrieved data
+      cacheSet(CACHE_KEYS[key], parsed);
+
+      if (age <= MAX_AGE) {
+        poolSource[key] = 'live';
+        setPill(key, 'live');
+      } else {
+        poolSource[key] = 'cached';
+
+        const hours = Math.round(age / 3600000);
+        setPill(key, 'cached', hours + 'h');
+      }
+
+      console.log(
+        key,
+        'GitHub data loaded:',
+        json.fetchedAt,
+        'Age:',
+        Math.round(age / 60000),
+        'minutes'
+      );
+
+    } catch (error) {
+      console.warn(
+        key,
+        'GitHub data unavailable:',
+        error.message
+      );
     }
+  }));
 
-    console.log('FETCH SUCCESS:', key);
-    console.log('HTML LENGTH:', fetched.html ? fetched.html.length : 0);
+  updateConnLabel();
+  initDays();
+  renderAll();
 
-const parsed = parsePoolTable(fetched.html);
+  const updated = document.getElementById('upd');
 
-if (!parsed) {
-    console.error('PARSE FAILED:', key);
-    console.log('FIRST 1000 CHARS OF HTML:');
-    console.log(fetched.html.substring(0, 1000));
-    return;
-}
-
-
-    console.log('PARSE SUCCESS:', key);
-    console.log('HEADERS:', parsed.headers);
-
-    cacheSet(CACHE_KEYS[key],parsed);
-    poolSource[key]='live';
-    poolHeaders[key]=parsed.headers;
-    poolData[key]={grid:buildGrid(parsed)};
-    setPill(key,'live');
-    anyLive=true;
-
-  }catch(e){
-    console.error('ERROR:', key, e);
+  if (updated) {
+    updated.textContent =
+      'Last checked: ' +
+      new Date().toLocaleTimeString('en-AU', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
   }
-});
-  await Promise.all(promises);
-  updateConnLabel();initDays();renderAll();
-
-  if(anyLive){
-    hideToast();
-    setTimeout(()=>showToast('\u2705 Updated to latest data',3000),200);
-  } else if(hasCached){
-    hideToast();
-    setTimeout(()=>showToast('\u26A0\uFE0F Could not refresh \u2022 Using saved data',4000),200);
-  }
-
-  document.getElementById('upd').textContent='Last checked: '+new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
 }
 
 /* ===== WEATHER ===== */
@@ -843,6 +887,8 @@ function renderAll(){renderTravel();renderTable();renderNote();}
 
 updateClock();setInterval(updateClock,1000);setInterval(()=>{renderTravel();renderTable();},60000);
 updateConnLabel();initToggles();initLock();loadAllData();
+  // Refresh GitHub lane data every 30 minutes
+setInterval(loadAllData, 30 * 60 * 1000);
 if(isWxOn())fetchWeather();
 
 function updateOffline(){const b=document.getElementById('offlineBanner');if(!navigator.onLine){b.style.display='block';}else{b.style.display='none';}}
