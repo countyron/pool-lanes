@@ -62,4 +62,9 @@ jobs:
           fi
 
           git commit -m "Update pool lane data"
-          git push
+
+          # Incorporate any commits made since checkout
+          git pull --rebase origin main
+
+          # Push updated data
+          git push origin HEAD:main
