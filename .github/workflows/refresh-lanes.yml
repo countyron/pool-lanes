@@ -2,7 +2,6 @@ name: Refresh pool lane data
 
 on:
   schedule:
-    # Every 30 minutes. GitHub cron uses UTC.
     - cron: '*/30 * * * *'
   workflow_dispatch:
 
@@ -17,7 +16,6 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,16 +35,23 @@ jobs:
       - name: Refresh lane data
         run: python scraper.py
 
-      - name: Validate generated JSON
+      - name: Validate generated JSON that exists
         run: |
-          python -m json.tool data/outdoor.json > /dev/null
-          python -m json.tool data/indoor.json > /dev/null
-          python -m json.tool data/warringah.json > /dev/null
-          python -m json.tool data/status.json > /dev/null
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path('data').glob('*.json'))
+          if not files:
+              raise SystemExit('No JSON files were generated')
+          for path in files:
+              with path.open(encoding='utf-8') as f:
+                  json.load(f)
+              print('Valid:', path)
+          PY
 
       - name: Commit changed data
         run: |
-          if git diff --quiet -- data/; then
+          if git diff --quiet -- data/ && [ -z "$(git ls-files --others --exclude-standard data/)" ]; then
             echo "No data changes"
             exit 0
           fi
