@@ -1,24 +1,24 @@
 {
-  "checkedAt": "2026-12-11T01:47:50.114896+00:00",
+  "checkedAt": "2026-12-11T17:23:00.782810+00:00",
   "allSuccessful": false,
   "successfulSources": 1,
   "sources": {
     "outdoor": {
       "ok": false,
       "error": "outdoor: No valid current-week timetable. outdoor: Outdated timetable 'Mon 14/12' (expected Mon 07/12)",
-      "checkedAt": "2026-12-11T01:47:50.114896+00:00",
+      "checkedAt": "2026-12-11T17:23:00.782810+00:00",
       "preservedPrevious": false
     },
     "indoor": {
       "ok": false,
       "error": "indoor: No valid current-week timetable. indoor: Outdated timetable 'Mon 14/12' (expected Mon 07/12)",
-      "checkedAt": "2026-12-11T01:47:50.114896+00:00",
+      "checkedAt": "2026-12-11T17:23:00.782810+00:00",
       "preservedPrevious": true
     },
     "warringah": {
       "ok": true,
       "rows": 28,
-      "fetchedAt": "2026-12-11T01:47:50.114896+00:00"
+      "fetchedAt": "2026-12-11T17:23:00.782810+00:00"
     }
   }
 }
