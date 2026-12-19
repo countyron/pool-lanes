@@ -314,10 +314,28 @@ footer {
     }
 }
 
+
+/* Restored v19.1 visual features */
+.ci{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.aq{color:var(--blue);font-weight:800;font-size:.65rem}
+.ct{font-size:.58rem;font-weight:700;padding:1px 3px;border-radius:3px}
+.lc{background:#0d3b66;color:white}.sc2{background:#b3e5fc;color:#0d3b66}
+.wx-cell{font-size:.7rem;line-height:1.2;padding:2px!important;width:42px}
+.wx-emoji{display:block;font-size:.85rem}.wx-rain{display:block;font-size:.55rem;color:#1a73e8}
+.pp-cell{font-size:.85rem;padding:2px!important}.pp-open{background:var(--green);color:#1b5e20}
+.pp-closed{background:var(--red);color:#8e1414;opacity:.5}
+.toggle-bar{display:flex;gap:15px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px}
+.toggle-item{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600}
+.toggle-item input{accent-color:#1a73e8;width:18px;height:18px}
+.travel-toggle{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:var(--blue);font-weight:700;text-align:left;padding:0}
+.travel-body[hidden]{display:none}.travel-body{margin-top:10px}
+.offline-banner{display:none;background:#b71c1c;color:white;text-align:center;padding:8px;font-weight:700}
+@media(max-width:550px){.wx-cell{width:30px;font-size:.58rem}.ci{gap:1px}.ct{font-size:.5rem}}
 </style>
 </head>
 
 <body>
+<div class="offline-banner" id="offlineBanner" role="status">Offline: saved data may be outdated</div>
 
 <header>
     <h1>🏊 Pool Lane Availability</h1>
@@ -374,9 +392,9 @@ footer {
 
 <section class="card">
 
-    <h2>🚗 Travel</h2>
+    <button class="travel-toggle" id="travelToggle" type="button" aria-expanded="false">🚗 Travel <span id="travelSummary"></span> ▾</button>
 
-    <div class="travel">
+    <div class="travel travel-body" id="travelBody" hidden>
 
         <article>
 
@@ -411,6 +429,10 @@ footer {
 <div id="warnings" role="status" aria-live="polite"></div>
 
 
+<div class="toggle-bar">
+  <label class="toggle-item">🌦️ Weather <input type="checkbox" id="togWx"></label>
+  <label class="toggle-item">🏊 Program / 💧 Leisure <input type="checkbox" id="togPP"></label>
+</div>
 <section class="card">
 
     <h2>
@@ -442,6 +464,8 @@ footer {
         </span>
 
         <span>* Aqua class</span>
+        <span>LC: 50m / SC: 25m (Warringah, indicative)</span>
+        <span>🏊 Program Pool / 💧 Leisure Pool (indicative hours)</span>
 
     </div>
 
@@ -451,6 +475,7 @@ footer {
 <section class="card">
 
     <h2>Sources and freshness</h2>
+    <p class="fine">* Program and Leisure Pool times are indicative schedules from the archived v19.1 app, not live Council verification. Confirm before travelling. Warringah LC/SC and crèche markers are also historical assumptions.</p>
 
     <div class="fine" id="sources"></div>
 
@@ -470,7 +495,7 @@ footer {
         Northern Beaches Council
     </a>
 
-    | Scheduled JSON feed | v21
+    | Scheduled JSON feed | v22
 
 </footer>
 
@@ -766,30 +791,103 @@ function parseCell(value) {
 }
 
 
+
+// Restored v19.1 supplementary features. Lane data always comes from v21 JSON.
+const WEATHER_URL='https://api.open-meteo.com/v1/forecast?latitude=-33.80&longitude=151.29&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Australia/Sydney&past_days=7&forecast_days=3';
+const WEATHER_CACHE_KEY='pool_weather_cache';
+const WEATHER_TTL=3600000;
+
+const PP_SCHED={
+Mon:[[330,535],[725,840],[885,925],[1145,1255]],
+Tue:[[330,535],[725,925],[1145,1255]],
+Wed:[[330,535],[885,925],[1115,1255]],
+Thu:[[330,535],[725,910],[1115,1255]],
+Fri:[[330,535],[725,910],[1115,1255]],
+Sat:[[360,445],[965,1135]],
+Sun:[[360,475],[725,1135]]
+};
+const LP_SCHED={
+Mon:[[540,1135]],Tue:[[540,1135]],Wed:[[540,1135]],Thu:[[540,1135]],Fri:[[540,1135]],
+Sat:[[480,1075]],Sun:[[480,1075]]
+};
+
+const WMO_MAP={0:'\u2600\uFE0F',1:'\u26C5',2:'\u26C5',3:'\u2601\uFE0F',45:'\uD83C\uDF2B\uFE0F',48:'\uD83C\uDF2B\uFE0F',
+51:'\uD83C\uDF26\uFE0F',53:'\uD83C\uDF26\uFE0F',55:'\uD83C\uDF26\uFE0F',56:'\uD83C\uDF26\uFE0F',57:'\uD83C\uDF26\uFE0F',
+61:'\uD83C\uDF27\uFE0F',63:'\uD83C\uDF27\uFE0F',65:'\uD83C\uDF27\uFE0F',66:'\uD83C\uDF27\uFE0F',67:'\uD83C\uDF27\uFE0F',
+71:'\u2744\uFE0F',73:'\u2744\uFE0F',75:'\u2744\uFE0F',77:'\u2744\uFE0F',
+80:'\uD83C\uDF26\uFE0F',81:'\uD83C\uDF26\uFE0F',82:'\uD83C\uDF26\uFE0F',
+85:'\uD83C\uDF28\uFE0F',86:'\uD83C\uDF28\uFE0F',
+95:'\u26C8\uFE0F',96:'\u26C8\uFE0F',99:'\u26C8\uFE0F'};
+
+const WMO_DESC={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
+51:'Light drizzle',53:'Mod drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Freezing drizzle',
+61:'Light rain',63:'Mod rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',
+71:'Light snow',73:'Mod snow',75:'Heavy snow',77:'Snow grains',
+80:'Light showers',81:'Mod showers',82:'Heavy showers',
+85:'Light snow showers',86:'Heavy snow showers',
+95:'Thunderstorm',96:'Thunderstorm + hail',99:'Thunderstorm + heavy hail'};
+
+
+
+let weatherData = null;
+const showWeather = () => el("togWx").checked;
+const showPools = () => el("togPP").checked;
+function t2m(t){const [hour,min]=t.split(":").map(Number);return hour*60+min;}
+function poolOpen(schedule,day,time){const ranges=schedule[DAYS[day]]||[];const m=t2m(time);return ranges.some(([a,b])=>m<b && m+30>a);}
+function donut(pct,color){const r=15.9155,c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));return '<svg width="16" height="16" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="'+r+'" fill="none" stroke="#e0e8f0" stroke-width="3.5"/><circle cx="18" cy="18" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="3.5" stroke-dasharray="'+(p*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>';}
+async function fetchWeather(){
+  try{
+    const cached=JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)||"null");
+    if(cached && Date.now()-cached.ts<WEATHER_TTL && cached.data){weatherData=cached.data;render();return;}
+  }catch(_){}
+  try{
+    const response=await fetch(WEATHER_URL);
+    if(!response.ok)throw Error("Weather HTTP "+response.status);
+    const result=await response.json();
+    if(result.hourly && Array.isArray(result.hourly.time)){
+      weatherData=result.hourly;
+      try{localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({ts:Date.now(),data:weatherData}));}catch(_){}
+      render();
+    }
+  }catch(error){console.warn("Weather unavailable",error);}
+}
+function weatherFor(day,time){
+  if(!weatherData?.time)return null;
+  const date=dateFor(day), iso=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  const stamp=iso+"T"+time.slice(0,2)+":00";
+  const i=weatherData.time.indexOf(stamp);
+  return i<0?null:{code:weatherData.weather_code[i],temp:weatherData.temperature_2m[i],rain:weatherData.precipitation_probability[i]};
+}
+function weatherCell(day,time){
+  const wx=weatherFor(day,time);
+  if(!wx)return '<td class="wx-cell" title="Forecast unavailable">–</td>';
+  const emoji=WMO_MAP[wx.code]||"❔";
+  const desc=WMO_DESC[wx.code]||"Unknown";
+  return '<td class="wx-cell" title="'+escapeHtml(wx.temp+"°C, "+desc+", "+wx.rain+"% rain")+'"><span class="wx-emoji">'+emoji+'</span><span class="wx-rain">'+(wx.rain||0)+'%</span></td>';
+}
+function programCell(day,time,program){
+  const open=poolOpen(program?PP_SCHED:LP_SCHED,day,time);
+  return '<td class="pp-cell '+(open?'pp-open':'pp-closed')+'" title="Indicative historical schedule, confirm with Council">'+(open?(program?'🏊':'💧'):'–')+'</td>';
+}
+
 // ============================================================
 // TABLE CELLS
 // ============================================================
 
-function renderCell(key, time, day) {
-    const json = datasets[key];
-    const verified = verifiedForDay(key, day);
-    // Never show historical values or mismatched dates as current.
-    if (!verified) {
-        return '<td class="closed stale" title="Not verified for selected date">–</td>';
-    }
-    const raw = json?.data?.[time]?.[day];
-    if (raw === undefined || raw === null) {
-        return '<td class="closed" title="No published lane count">–</td>';
-    }
-    const parsed = parseCell(raw);
-    if (parsed.n === null) {
-        return '<td class="closed" title="Closed or unavailable">–</td>';
-    }
-    const maxLanes = key === "warringah" ? 16 : 7;
-    const ratio = parsed.n / maxLanes;
-    const colour = ratio > 0.7 ? "good" : ratio > 0.3 ? "medium" : "low";
-    return '<td class="' + colour + '" title="Verified for selected date">' +
-        parsed.n + (parsed.star ? "*" : "") + '</td>';
+function renderCell(key,time,day){
+  if(!verifiedForDay(key,day))return '<td class="closed stale" title="Not verified for selected date">–</td>';
+  const raw=datasets[key]?.data?.[time]?.[day];
+  if(raw===undefined||raw===null)return '<td class="closed" title="No published count">–</td>';
+  const parsed=parseCell(raw);
+  if(parsed.n===null)return '<td class="closed" title="Closed or unavailable">–</td>';
+  const isLC=key==="warringah" && day===2 && t2m(time)<480;
+  const max=key==="warringah"?(isLC?8:16):7;
+  const ratio=parsed.n/max;
+  const cls=ratio>.7?"good":ratio>.3?"medium":"low";
+  const color=ratio>.7?"#2e7d32":ratio>.3?"#f9a825":"#e53935";
+  const badge=key==="warringah"?'<span class="ct '+(isLC?'lc':'sc2')+'">'+(isLC?'LC':'SC')+'</span>':'';
+  const creche=key!=="warringah" && day<5 && t2m(time)>=540 && t2m(time)<780?' 👶':'';
+  return '<td class="'+cls+'" title="Verified for selected date"><div class="ci">'+donut(ratio,color)+parsed.n+(parsed.star?' <span class="aq">*</span>':'')+badge+creche+'</div></td>';
 }
 
 // ============================================================
@@ -873,6 +971,7 @@ function renderTravel() {
         "Indicative drive: ~" +
         warringahMinutes +
         " min";
+    el("travelSummary").textContent = "Manly ~"+manlyMinutes+"m · Warringah ~"+warringahMinutes+"m";
 
 }
 
@@ -919,68 +1018,26 @@ function render() {
         + now.getMinutes();
 
     const rows = TIMES.map(time => {
-
-        const minutes =
-            Number(time.slice(0, 2)) * 60
-            + Number(time.slice(3));
-
-        const past =
-            selected === dayIndex()
-            && minutes + 30 <= currentMinutes;
-
-        const current =
-            selected === dayIndex()
-            && minutes <= currentMinutes
-            && currentMinutes < minutes + 30;
-
-        return (
-            '<tr class="' +
-            (past ? "past" : "") +
-            " " +
-            (current ? "now" : "") +
-            '">' +
-
-            "<td>" +
-            time +
-            "</td>" +
-
-            KEYS.map(key =>
-                renderCell(
-                    key,
-                    time,
-                    selected
-                )
-            ).join("") +
-
-            "</tr>"
-        );
-
+        const minutes = Number(time.slice(0,2))*60+Number(time.slice(3));
+        const past = selected===dayIndex() && minutes+30<=currentMinutes;
+        const current = selected===dayIndex() && minutes<=currentMinutes && currentMinutes<minutes+30;
+        const parts=['<td>'+time+'</td>'];
+        if(showWeather())parts.push(weatherCell(selected,time));
+        parts.push(renderCell("outdoor",time,selected));
+        parts.push(renderCell("indoor",time,selected));
+        if(showPools()){
+            parts.push(programCell(selected,time,true));
+            parts.push(programCell(selected,time,false));
+        }
+        parts.push(renderCell("warringah",time,selected));
+        return '<tr class="'+(past?'past ':'')+(current?'now':'')+'">'+parts.join('')+'</tr>';
     }).join("");
-
-    el("grid").innerHTML =
-
-        "<table>" +
-
-        "<thead>" +
-        "<tr>" +
-
-        "<th>Time</th>" +
-
-        "<th>Manly Out<br>50m max 7</th>" +
-
-        "<th>Manly In<br>25m max 7</th>" +
-
-        "<th>Warringah<br>max 16</th>" +
-
-        "</tr>" +
-        "</thead>" +
-
-        "<tbody>" +
-        rows +
-        "</tbody>" +
-
-        "</table>";
-
+    const heads=['<th>Time</th>'];
+    if(showWeather())heads.push('<th>Weather</th>');
+    heads.push('<th>Manly Out<br>50m max 7</th>','<th>Manly In<br>25m max 7</th>');
+    if(showPools())heads.push('<th>PP*</th>','<th>LP*</th>');
+    heads.push('<th>Warringah<br>SC16 / LC8</th>');
+    el("grid").innerHTML='<table><thead><tr>'+heads.join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
 
     KEYS.forEach(updatePill);
 
@@ -1319,6 +1376,23 @@ setInterval(
     updateClock,
     1000
 );
+
+for(const [id,key] of [["togWx","pool_toggle_weather"],["togPP","pool_toggle_pp"]]){
+  try{el(id).checked=localStorage.getItem(key)==="1";}catch(_){}
+  el(id).addEventListener("change",()=>{
+    try{localStorage.setItem(key,el(id).checked?"1":"0");}catch(_){}
+    if(id==="togWx" && el(id).checked)fetchWeather();
+    render();
+  });
+}
+el("travelToggle").addEventListener("click",()=>{
+  const body=el("travelBody"),open=body.hidden;
+  body.hidden=!open;el("travelToggle").setAttribute("aria-expanded",String(open));
+});
+function updateOffline(){el("offlineBanner").style.display=navigator.onLine?"none":"block";}
+window.addEventListener("offline",updateOffline);
+updateOffline();
+if(showWeather())fetchWeather();
 
 el("refresh").addEventListener(
     "click",
