@@ -1,5 +1,7 @@
 name: Refresh pool lane data
-
+concurrency:
+  group: pool-lanes-data-update
+  cancel-in-progress: false
 on:
   schedule:
     - cron: '*/30 * * * *'
