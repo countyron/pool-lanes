@@ -1,24 +1,130 @@
 {
-  "checkedAt": "2026-12-19T07:13:47.610388+00:00",
+  "checkedAt": "2026-12-19T08:36:32.928778+00:00",
   "allSuccessful": false,
   "successfulSources": 1,
   "sources": {
     "outdoor": {
       "ok": false,
-      "error": "outdoor: No valid current-week timetable. outdoor: Outdated timetable 'Mon 21/12' (expected Mon 14/12)",
-      "checkedAt": "2026-12-19T07:13:47.610388+00:00",
-      "preservedPrevious": false
+      "error": "outdoor: PARTIAL timetable; 6/7 current-week dates",
+      "checkedAt": "2026-12-19T08:36:32.928778+00:00",
+      "preservedPrevious": false,
+      "classification": "PARTIAL",
+      "verifiedDays": [
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "dateChecks": [
+        {
+          "day": "Mon",
+          "published": "Mon 21/12",
+          "expected": "Mon 14/12",
+          "valid": false
+        },
+        {
+          "day": "Tue",
+          "published": "Tue 15/12",
+          "expected": "Tue 15/12",
+          "valid": true
+        },
+        {
+          "day": "Wed",
+          "published": "Wed 16/12",
+          "expected": "Wed 16/12",
+          "valid": true
+        },
+        {
+          "day": "Thu",
+          "published": "Thu 17/12",
+          "expected": "Thu 17/12",
+          "valid": true
+        },
+        {
+          "day": "Fri",
+          "published": "Fri 18/12",
+          "expected": "Fri 18/12",
+          "valid": true
+        },
+        {
+          "day": "Sat",
+          "published": "Sat 19/12",
+          "expected": "Sat 19/12",
+          "valid": true
+        },
+        {
+          "day": "Sun",
+          "published": "Sun 20/12",
+          "expected": "Sun 20/12",
+          "valid": true
+        }
+      ]
     },
     "indoor": {
       "ok": false,
-      "error": "indoor: No valid current-week timetable. indoor: Outdated timetable 'Mon 21/12' (expected Mon 14/12)",
-      "checkedAt": "2026-12-19T07:13:47.610388+00:00",
-      "preservedPrevious": true
+      "error": "indoor: PARTIAL timetable; 6/7 current-week dates",
+      "checkedAt": "2026-12-19T08:36:32.928778+00:00",
+      "preservedPrevious": true,
+      "classification": "PARTIAL",
+      "verifiedDays": [
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "dateChecks": [
+        {
+          "day": "Mon",
+          "published": "Mon 21/12",
+          "expected": "Mon 14/12",
+          "valid": false
+        },
+        {
+          "day": "Tue",
+          "published": "Tue 15/12",
+          "expected": "Tue 15/12",
+          "valid": true
+        },
+        {
+          "day": "Wed",
+          "published": "Wed 16/12",
+          "expected": "Wed 16/12",
+          "valid": true
+        },
+        {
+          "day": "Thu",
+          "published": "Thu 17/12",
+          "expected": "Thu 17/12",
+          "valid": true
+        },
+        {
+          "day": "Fri",
+          "published": "Fri 18/12",
+          "expected": "Fri 18/12",
+          "valid": true
+        },
+        {
+          "day": "Sat",
+          "published": "Sat 19/12",
+          "expected": "Sat 19/12",
+          "valid": true
+        },
+        {
+          "day": "Sun",
+          "published": "Sun 20/12",
+          "expected": "Sun 20/12",
+          "valid": true
+        }
+      ]
     },
     "warringah": {
       "ok": true,
       "rows": 28,
-      "fetchedAt": "2026-12-19T07:13:47.610388+00:00"
+      "fetchedAt": "2026-12-19T08:36:32.928778+00:00"
     }
   }
 }
