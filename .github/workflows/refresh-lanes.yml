@@ -1,7 +1,5 @@
 name: Refresh pool lane data
-concurrency:
-  group: pool-lanes-data-update
-  cancel-in-progress: false
+
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -11,16 +9,20 @@ permissions:
   contents: write
 
 concurrency:
-  group: pool-lane-refresh
+  group: pool-lanes-data-update
   cancel-in-progress: false
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -34,39 +36,67 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Refresh lane data
-        run: python scraper.py
-
-      - name: Validate generated JSON that exists
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          files = list(Path('data').glob('*.json'))
-          if not files:
-              raise SystemExit('No JSON files were generated')
-          for path in files:
-              with path.open(encoding='utf-8') as f:
-                  json.load(f)
-              print('Valid:', path)
-          PY
-
-      - name: Commit changed data
+      - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -A data/
+      - name: Refresh and publish lane data
+        shell: bash
+        run: |
+          set -euo pipefail
 
-          if git diff --cached --quiet; then
-            echo "No data changes detected"
-            exit 0
-          fi
+          for attempt in 1 2 3; do
 
-          git commit -m "Update pool lane data"
+            echo "=================================="
+            echo "Publish attempt $attempt of 3"
+            echo "=================================="
 
-          # Incorporate any commits made since checkout
-          git pull --rebase origin main
+            # Start from the latest remote version.
+            git fetch origin main
+            git reset --hard origin/main
 
-          # Push updated data
-          git push origin HEAD:main
+            # Run the scraper against current data.
+            python scraper.py
+
+            # Validate all JSON files.
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          files = list(Path("data").glob("*.json"))
+
+          if not files:
+              raise SystemExit("No JSON files found")
+
+          for path in files:
+              with path.open(encoding="utf-8") as f:
+                  json.load(f)
+              print("Valid:", path)
+          PY
+
+            # Stage generated data only.
+            git add -A data/
+
+            if git diff --cached --quiet; then
+              echo "No data changes detected"
+              exit 0
+            fi
+
+            git commit -m "Update pool lane data"
+
+            # Attempt a normal push.
+            if git push origin HEAD:main; then
+              echo "Pool lane data published successfully"
+              exit 0
+            fi
+
+            echo "Remote changed during processing."
+            echo "Retrying from latest repository data..."
+
+            sleep 5
+
+          done
+
+          echo "Failed to publish after 3 attempts"
+          exit 1
