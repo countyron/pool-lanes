@@ -149,22 +149,27 @@ def main():
                 try:
                     candidates = parse_tables(fetch_page(page, name, url))
                     assessed = [(assess_dates(c["headers"], name), c) for c in candidates]
-                    current = next((c for (kind, checks), c in assessed if kind == "CURRENT"), None)
-                    if current is not None:
-                        save_json(target, {"source": name, "sourceUrl": url,
-                                           "fetchedAt": now, "headers": current["headers"],
-                                           "data": current["data"]})
-                        statuses[name] = {"ok": True, "rows": len(current["data"]), "fetchedAt": now}
-                        successes += 1
-                        print(f"{name}: SUCCESS - {len(current['data'])} rows saved", flush=True)
-                        error = None
+                    (kind, checks), chosen = max(assessed, key=lambda item: sum(c["valid"] for c in item[0][1]))
+                    valid_days = [c["valid"] for c in checks]
+                    valid_count = sum(valid_days)
+                    if not valid_count:
+                        error = f"{name}: OUTDATED timetable; 0/7 current-week dates"
+                        best_partial = {"classification": "OUTDATED", "verifiedDays": [], "dateChecks": checks}
+                        print(f"{name}: {error}; preserving previous data", flush=True)
                         break
-                    (kind, checks), _ = max(assessed, key=lambda x: sum(c["valid"] for c in x[0][1]))
-                    best_partial = {"classification": kind, "verifiedDays": [c["day"] for c in checks if c["valid"]],
-                                    "dateChecks": checks}
-                    error = f"{name}: {kind} timetable; {len(best_partial['verifiedDays'])}/7 current-week dates"
-                    # Do not publish a partial timetable into the existing seven-day UI.
-                    print(f"{name}: {error}; preserving previous data", flush=True)
+                    safe_data = {time: [v if valid_days[i] else None for i, v in enumerate(values)]
+                                 for time, values in chosen["data"].items()}
+                    payload = {"source": name, "sourceUrl": url, "fetchedAt": now,
+                               "headers": chosen["headers"], "data": safe_data,
+                               "verification": {"status": kind.lower(), "days": valid_days,
+                                                "weekStarting": monday_of_week().isoformat()}}
+                    save_json(target, payload)
+                    statuses[name] = {"ok": True, "classification": kind,
+                                      "verifiedDays": [DAYS[i] for i, v in enumerate(valid_days) if v],
+                                      "rows": len(safe_data), "fetchedAt": now, "dateChecks": checks}
+                    successes += 1
+                    print(f"{name}: {kind} - {valid_count}/7 days published safely", flush=True)
+                    error = None
                     break
                 except Exception as exc:
                     error = str(exc)
