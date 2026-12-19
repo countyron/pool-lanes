@@ -470,7 +470,7 @@ footer {
         Northern Beaches Council
     </a>
 
-    | Scheduled JSON feed | v20
+    | Scheduled JSON feed | v21
 
 </footer>
 
@@ -626,53 +626,28 @@ function ddmm(date) {
 // TIMETABLE DATE VALIDATION
 // ============================================================
 
-function validWeek(headers) {
-
-    if (
-        !Array.isArray(headers)
-        || headers.length !== 7
-    ) {
-        return false;
-    }
-
-    return headers.every((header, index) => {
-
-        const expected = dateFor(index);
-
-        if (
-            !header
-            || header.day !== DAYS[index]
-        ) {
-            return false;
-        }
-
-        const dateString = String(
-            header.dateStr
-        );
-
-        if (
-            !/^\d{1,2}(\/\d{1,2})?$/.test(dateString)
-        ) {
-            return false;
-        }
-
-        const parts = dateString
-            .split("/")
-            .map(Number);
-
-        const dayMatches =
-            parts[0] === expected.getDate();
-
-        const monthMatches =
-            parts.length === 1
-            || parts[1] === expected.getMonth() + 1;
-
-        return dayMatches && monthMatches;
-
-    });
-
+function validDay(headers, index) {
+    if (!Array.isArray(headers) || headers.length !== 7 || index < 0 || index > 6) return false;
+    const header = headers[index];
+    if (!header || header.day !== DAYS[index]) return false;
+    const parts = String(header.dateStr).split("/").map(Number);
+    if (parts.length < 1 || parts.length > 2 || !parts.every(Number.isInteger)) return false;
+    const expected = dateFor(index);
+    return parts[0] === expected.getDate() &&
+        (parts.length === 1 || parts[1] === expected.getMonth() + 1);
 }
 
+function validWeek(headers) {
+    return DAYS.every((_, i) => validDay(headers, i));
+}
+
+function verifiedForDay(key, index) {
+    const json = datasets[key];
+    if (!json || !validDay(json.headers, index)) return false;
+    const mask = json.verification?.days;
+    if (Array.isArray(mask) && (mask.length !== 7 || mask[index] !== true)) return false;
+    return states[key] === "live";
+}
 
 // ============================================================
 // JSON VALIDATION
@@ -743,39 +718,14 @@ function updateClock() {
 // ============================================================
 
 function updatePill(key) {
-
     const node = el("pill-" + key);
-
-    const short = {
-        outdoor: "Out",
-        indoor: "In",
-        warringah: "War"
-    }[key];
-
-    const state = states[key];
-
-    node.className =
-        "pill " +
-        (
-            state === "live"
-                ? "live"
-                : state === "cached"
-                    ? "old"
-                    : "fallback"
-        );
-
-    node.textContent =
-        short + ": " +
-        (
-            state === "live"
-                ? "✓"
-                : state === "cached"
-                    ? "OLD"
-                    : "FB"
-        );
-
+    const short = { outdoor: "Out", indoor: "In", warringah: "War" }[key];
+    const verified = verifiedForDay(key, selected);
+    const cached = datasets[key] !== null;
+    node.className = "pill " + (verified ? "live" : cached ? "old" : "fallback");
+    node.textContent = short + ": " + (verified ? "✓" : cached ? "OLD" : "FB");
+    node.title = verified ? "Verified for selected date" : "Not verified for selected date";
 }
-
 
 // ============================================================
 // LANE VALUES
@@ -821,66 +771,26 @@ function parseCell(value) {
 // ============================================================
 
 function renderCell(key, time, day) {
-
     const json = datasets[key];
-
+    const verified = verifiedForDay(key, day);
+    // Never show historical values or mismatched dates as current.
+    if (!verified) {
+        return '<td class="closed stale" title="Not verified for selected date">–</td>';
+    }
     const raw = json?.data?.[time]?.[day];
-
-    if (raw === undefined) {
-
-        return (
-            '<td class="closed stale" ' +
-            'title="No verified timetable">–</td>'
-        );
-
+    if (raw === undefined || raw === null) {
+        return '<td class="closed" title="No published lane count">–</td>';
     }
-
     const parsed = parseCell(raw);
-
-    const stale = states[key] !== "live";
-
-    const maxLanes =
-        key === "warringah" ? 16 : 7;
-
     if (parsed.n === null) {
-
-        return (
-            '<td class="closed ' +
-            (stale ? "stale" : "") +
-            '">–</td>'
-        );
-
+        return '<td class="closed" title="Closed or unavailable">–</td>';
     }
-
-    const percentage =
-        parsed.n / maxLanes;
-
-    const colour =
-        percentage > 0.7
-            ? "good"
-            : percentage > 0.3
-                ? "medium"
-                : "low";
-
-    const title = stale
-        ? "Outdated or unverified"
-        : "Current-week source";
-
-    return (
-        '<td class="' +
-        colour +
-        " " +
-        (stale ? "stale" : "") +
-        '" title="' +
-        title +
-        '">' +
-        parsed.n +
-        (parsed.star ? "*" : "") +
-        "</td>"
-    );
-
+    const maxLanes = key === "warringah" ? 16 : 7;
+    const ratio = parsed.n / maxLanes;
+    const colour = ratio > 0.7 ? "good" : ratio > 0.3 ? "medium" : "low";
+    return '<td class="' + colour + '" title="Verified for selected date">' +
+        parsed.n + (parsed.star ? "*" : "") + '</td>';
 }
-
 
 // ============================================================
 // DAY SELECTOR
@@ -1080,22 +990,20 @@ function render() {
     // --------------------------------------------------------
 
     const warnings = KEYS.filter(
-        key => states[key] !== "live"
+        key => !verifiedForDay(key, selected)
     );
 
     el("warnings").innerHTML =
         warnings.length
             ? (
                 '<div class="alert">' +
-                "⚠️ <strong>Not current:</strong> " +
+                "⚠️ <strong>Not verified for " + DAYS[selected] + " " + ddmm(dateFor(selected)) + ":</strong> " +
 
                 warnings.map(
                     key => LABELS[key]
                 ).join(", ") +
 
-                ". Hatched values are historical/unverified " +
-                "and must not be relied on for current " +
-                "lane availability." +
+                ". Unverified values are hidden rather than shown as current." +
 
                 "</div>"
             )
@@ -1107,12 +1015,12 @@ function render() {
     // --------------------------------------------------------
 
     const liveCount = KEYS.filter(
-        key => states[key] === "live"
+        key => verifiedForDay(key, selected)
     ).length;
 
     el("connection").textContent =
         liveCount +
-        " of 3 current-week timetables verified";
+        " of 3 timetables verified for " + DAYS[selected] + " " + ddmm(dateFor(selected));
 
 
     // --------------------------------------------------------
@@ -1141,8 +1049,8 @@ function render() {
                     : "Unavailable";
 
             const stateText =
-                states[key] === "live"
-                    ? "Current"
+                verifiedForDay(key, selected)
+                    ? "Verified for selected day"
                     : states[key] === "cached"
                         ? "Outdated / saved"
                         : "No verified data";
@@ -1355,16 +1263,14 @@ async function loadAllData() {
                     age >= -300000
                     && age <= MAX_AGE;
 
-                const matching =
-                    validWeek(candidate.headers);
-
                 const accepted =
-                    reported?.ok !== false;
+                    reported?.ok === true &&
+                    reported.fetchedAt === candidate.fetchedAt;
 
-                // A green tick requires all three checks.
+                // Fresh publication is required. Individual date checks
+                // are applied by verifiedForDay when the user selects a day.
                 if (
                     fresh
-                    && matching
                     && accepted
                 ) {
 
