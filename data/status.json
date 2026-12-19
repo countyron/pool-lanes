@@ -1,13 +1,10 @@
 {
-  "checkedAt": "2026-12-19T08:36:32.928778+00:00",
-  "allSuccessful": false,
-  "successfulSources": 1,
+  "checkedAt": "2026-12-19T08:52:14.263473+00:00",
+  "allSuccessful": true,
+  "successfulSources": 3,
   "sources": {
     "outdoor": {
-      "ok": false,
-      "error": "outdoor: PARTIAL timetable; 6/7 current-week dates",
-      "checkedAt": "2026-12-19T08:36:32.928778+00:00",
-      "preservedPrevious": false,
+      "ok": true,
       "classification": "PARTIAL",
       "verifiedDays": [
         "Tue",
@@ -17,6 +14,8 @@
         "Sat",
         "Sun"
       ],
+      "rows": 32,
+      "fetchedAt": "2026-12-19T08:52:14.263473+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -63,10 +62,7 @@
       ]
     },
     "indoor": {
-      "ok": false,
-      "error": "indoor: PARTIAL timetable; 6/7 current-week dates",
-      "checkedAt": "2026-12-19T08:36:32.928778+00:00",
-      "preservedPrevious": true,
+      "ok": true,
       "classification": "PARTIAL",
       "verifiedDays": [
         "Tue",
@@ -76,6 +72,8 @@
         "Sat",
         "Sun"
       ],
+      "rows": 32,
+      "fetchedAt": "2026-12-19T08:52:14.263473+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -123,8 +121,62 @@
     },
     "warringah": {
       "ok": true,
+      "classification": "CURRENT",
+      "verifiedDays": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
       "rows": 28,
-      "fetchedAt": "2026-12-19T08:36:32.928778+00:00"
+      "fetchedAt": "2026-12-19T08:52:14.263473+00:00",
+      "dateChecks": [
+        {
+          "day": "Mon",
+          "published": "MON 14",
+          "expected": "Mon 14/12",
+          "valid": true
+        },
+        {
+          "day": "Tue",
+          "published": "TUE 15",
+          "expected": "Tue 15/12",
+          "valid": true
+        },
+        {
+          "day": "Wed",
+          "published": "WED 16",
+          "expected": "Wed 16/12",
+          "valid": true
+        },
+        {
+          "day": "Thu",
+          "published": "THU 17",
+          "expected": "Thu 17/12",
+          "valid": true
+        },
+        {
+          "day": "Fri",
+          "published": "FRI 18",
+          "expected": "Fri 18/12",
+          "valid": true
+        },
+        {
+          "day": "Sat",
+          "published": "SAT 19",
+          "expected": "Sat 19/12",
+          "valid": true
+        },
+        {
+          "day": "Sun",
+          "published": "SUN 20",
+          "expected": "Sun 20/12",
+          "valid": true
+        }
+      ]
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "source": "warringah",
   "sourceUrl": "https://www.northernbeaches.nsw.gov.au/things-to-do/swimming-pools/warringah-aquatic-centre/lane-availability",
-  "fetchedAt": "2026-12-19T08:36:32.928778+00:00",
+  "fetchedAt": "2026-12-19T08:52:14.263473+00:00",
   "headers": [
     {
       "day": "Mon",
@@ -292,5 +292,18 @@
       "C",
       "C"
     ]
+  },
+  "verification": {
+    "status": "current",
+    "days": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "weekStarting": "2026-12-14"
   }
 }
