@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-20T19:41:26.406765+00:00",
+  "checkedAt": "2026-12-20T22:55:15.319600+00:00",
   "allSuccessful": true,
   "successfulSources": 3,
   "sources": {
@@ -10,7 +10,7 @@
         "Mon"
       ],
       "rows": 32,
-      "fetchedAt": "2026-12-20T19:41:26.406765+00:00",
+      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -63,7 +63,7 @@
         "Mon"
       ],
       "rows": 32,
-      "fetchedAt": "2026-12-20T19:41:26.406765+00:00",
+      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -122,7 +122,7 @@
         "Sun"
       ],
       "rows": 28,
-      "fetchedAt": "2026-12-20T19:41:26.406765+00:00",
+      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
       "dateChecks": [
         {
           "day": "Mon",
