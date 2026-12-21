@@ -1,16 +1,22 @@
 {
-  "checkedAt": "2026-12-20T22:55:15.319600+00:00",
+  "checkedAt": "2026-12-21T01:39:21.220685+00:00",
   "allSuccessful": true,
   "successfulSources": 3,
   "sources": {
     "outdoor": {
       "ok": true,
-      "classification": "PARTIAL",
+      "classification": "CURRENT",
       "verifiedDays": [
-        "Mon"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
       ],
       "rows": 32,
-      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
+      "fetchedAt": "2026-12-21T01:39:21.220685+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -20,50 +26,56 @@
         },
         {
           "day": "Tue",
-          "published": "Tue 15/12",
+          "published": "Tue 22/12",
           "expected": "Tue 22/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Wed",
-          "published": "Wed 16/12",
+          "published": "Wed 23/12",
           "expected": "Wed 23/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Thu",
-          "published": "Thu 17/12",
+          "published": "Thu 24/12",
           "expected": "Thu 24/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Fri",
-          "published": "Fri 18/12",
+          "published": "Fri 25/12",
           "expected": "Fri 25/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sat",
-          "published": "Sat 19/12",
+          "published": "Sat 26/12",
           "expected": "Sat 26/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sun",
-          "published": "Sun 20/12",
+          "published": "Sun 27/12",
           "expected": "Sun 27/12",
-          "valid": false
+          "valid": true
         }
       ]
     },
     "indoor": {
       "ok": true,
-      "classification": "PARTIAL",
+      "classification": "CURRENT",
       "verifiedDays": [
-        "Mon"
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
       ],
       "rows": 32,
-      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
+      "fetchedAt": "2026-12-21T01:39:21.220685+00:00",
       "dateChecks": [
         {
           "day": "Mon",
@@ -73,39 +85,39 @@
         },
         {
           "day": "Tue",
-          "published": "Tue 15/12",
+          "published": "Tue 22/12",
           "expected": "Tue 22/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Wed",
-          "published": "Wed 16/12",
+          "published": "Wed 23/12",
           "expected": "Wed 23/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Thu",
-          "published": "Thu 17/12",
+          "published": "Thu 24/12",
           "expected": "Thu 24/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Fri",
-          "published": "Fri 18/12",
+          "published": "Fri 25/12",
           "expected": "Fri 25/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sat",
-          "published": "Sat 19/12",
+          "published": "Sat 26/12",
           "expected": "Sat 26/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sun",
-          "published": "Sun 20/12",
+          "published": "Sun 27/12",
           "expected": "Sun 27/12",
-          "valid": false
+          "valid": true
         }
       ]
     },
@@ -122,7 +134,7 @@
         "Sun"
       ],
       "rows": 28,
-      "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
+      "fetchedAt": "2026-12-21T01:39:21.220685+00:00",
       "dateChecks": [
         {
           "day": "Mon",

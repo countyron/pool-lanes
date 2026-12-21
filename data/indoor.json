@@ -1,7 +1,7 @@
 {
   "source": "indoor",
   "sourceUrl": "https://www.northernbeaches.nsw.gov.au/things-to-do/swimming-pools/manly-aquatic-centre/lane-availability/indoor-25m",
-  "fetchedAt": "2026-12-20T22:55:15.319600+00:00",
+  "fetchedAt": "2026-12-21T01:39:21.220685+00:00",
   "headers": [
     {
       "day": "Mon",
@@ -10,335 +10,335 @@
     },
     {
       "day": "Tue",
-      "dateStr": "15/12",
-      "full": "Tue 15/12"
+      "dateStr": "22/12",
+      "full": "Tue 22/12"
     },
     {
       "day": "Wed",
-      "dateStr": "16/12",
-      "full": "Wed 16/12"
+      "dateStr": "23/12",
+      "full": "Wed 23/12"
     },
     {
       "day": "Thu",
-      "dateStr": "17/12",
-      "full": "Thu 17/12"
+      "dateStr": "24/12",
+      "full": "Thu 24/12"
     },
     {
       "day": "Fri",
-      "dateStr": "18/12",
-      "full": "Fri 18/12"
+      "dateStr": "25/12",
+      "full": "Fri 25/12"
     },
     {
       "day": "Sat",
-      "dateStr": "19/12",
-      "full": "Sat 19/12"
+      "dateStr": "26/12",
+      "full": "Sat 26/12"
     },
     {
       "day": "Sun",
-      "dateStr": "20/12",
-      "full": "Sun 20/12"
+      "dateStr": "27/12",
+      "full": "Sun 27/12"
     }
   ],
   "data": {
     "05:30": [
       "2",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "2",
+      "2",
+      "7",
+      "C",
+      "C",
+      "C"
     ],
     "06:00": [
       "2",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "2",
+      "2",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "06:30": [
       "2",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "2",
+      "2",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "07:00": [
       "2",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "2",
+      "2",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "07:30": [
       "2",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "2",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "08:00": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "08:30": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "7",
+      "7"
     ],
     "09:00": [
       "3*",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "3*",
+      "3*",
+      "3*",
+      "C",
+      "5",
+      "5"
     ],
     "09:30": [
       "3*",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "3*",
+      "3*",
+      "3*",
+      "C",
+      "5",
+      "5"
     ],
     "10:00": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "5",
+      "5"
     ],
     "10:30": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "5",
+      "5"
     ],
     "11:00": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "5",
+      "5"
     ],
     "11:30": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "7",
+      "C",
+      "5",
+      "5"
     ],
     "12:00": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "12:30": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "13:00": [
       "3*",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "3*",
+      "3*",
+      "3*",
+      "C",
+      "5",
+      "5"
     ],
     "13:30": [
       "3*",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "3*",
+      "3*",
+      "3*",
+      "C",
+      "5",
+      "5"
     ],
     "14:00": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "14:30": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "15:00": [
       "6",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "15:30": [
+      "6",
+      "6",
+      "6",
+      "6",
+      "C",
       "5",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5"
     ],
     "16:00": [
-      "3",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5",
+      "6",
+      "5",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "16:30": [
-      "3",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5",
+      "6",
+      "5",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "17:00": [
-      "3",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5",
+      "6",
+      "5",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "17:30": [
-      "3",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5",
+      "6",
+      "5",
+      "6",
+      "C",
+      "5",
+      "5"
     ],
     "18:00": [
-      "1",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "5",
+      "6",
+      "6",
+      "C",
+      "C",
+      "5",
+      "5"
     ],
     "18:30": [
       "5",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "6",
+      "6",
+      "C",
+      "C",
+      "5",
+      "5"
     ],
     "19:00": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "C",
+      "C",
+      "C",
+      "C"
     ],
     "19:30": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "C",
+      "C",
+      "C",
+      "C"
     ],
     "20:00": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "C",
+      "C",
+      "C",
+      "C"
     ],
     "20:30": [
       "7",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "7",
+      "7",
+      "C",
+      "C",
+      "C",
+      "C"
     ],
     "21:00": [
       "C",
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C"
     ]
   },
   "verification": {
-    "status": "partial",
+    "status": "current",
     "days": [
       true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
     ],
     "weekStarting": "2026-12-21"
   }
