@@ -1,64 +1,68 @@
 {
-  "checkedAt": "2026-12-30T21:30:02.044091+00:00",
+  "checkedAt": "2026-12-31T01:50:08.906544+00:00",
   "allSuccessful": false,
-  "successfulSources": 1,
+  "successfulSources": 2,
   "sources": {
     "outdoor": {
-      "ok": false,
-      "error": "outdoor: OUTDATED timetable; 0/7 current-week dates",
-      "checkedAt": "2026-12-30T21:30:02.044091+00:00",
-      "preservedPrevious": true,
-      "classification": "OUTDATED",
-      "verifiedDays": [],
+      "ok": true,
+      "classification": "PARTIAL",
+      "verifiedDays": [
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "rows": 32,
+      "fetchedAt": "2026-12-31T01:50:08.906544+00:00",
       "dateChecks": [
         {
           "day": "Mon",
-          "published": "Mon 21/12",
+          "published": "Mon 04/01",
           "expected": "Mon 28/12",
           "valid": false
         },
         {
           "day": "Tue",
-          "published": "Tue 22/12",
+          "published": "Tue 05/01",
           "expected": "Tue 29/12",
           "valid": false
         },
         {
           "day": "Wed",
-          "published": "Wed 23/12",
+          "published": "Wed 06/01",
           "expected": "Wed 30/12",
           "valid": false
         },
         {
           "day": "Thu",
-          "published": "Thu 24/12",
+          "published": "Thu 31/12",
           "expected": "Thu 31/12",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Fri",
-          "published": "Fri 25/12",
+          "published": "Fri 01/01",
           "expected": "Fri 01/01",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sat",
-          "published": "Sat 26/12",
+          "published": "Sat 02/01",
           "expected": "Sat 02/01",
-          "valid": false
+          "valid": true
         },
         {
           "day": "Sun",
-          "published": "Sun 27/12",
+          "published": "Sun 03/01",
           "expected": "Sun 03/01",
-          "valid": false
+          "valid": true
         }
       ]
     },
     "indoor": {
       "ok": false,
       "error": "indoor: OUTDATED timetable; 0/7 current-week dates",
-      "checkedAt": "2026-12-30T21:30:02.044091+00:00",
+      "checkedAt": "2026-12-31T01:50:08.906544+00:00",
       "preservedPrevious": true,
       "classification": "OUTDATED",
       "verifiedDays": [],
@@ -120,7 +124,7 @@
         "Sun"
       ],
       "rows": 28,
-      "fetchedAt": "2026-12-30T21:30:02.044091+00:00",
+      "fetchedAt": "2026-12-31T01:50:08.906544+00:00",
       "dateChecks": [
         {
           "day": "Mon",
